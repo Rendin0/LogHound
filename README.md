@@ -31,3 +31,9 @@ dotnet run --project LogHound.Cli
 - LogHound.Core - логика (парсер, детекторы)
 - LogHound.Cli - консольная программа
 - LogHound.Tests - тесты
+
+Состав:
+Данилов Руслан (тесты) - spokoYich
+Владимир Шестаков (ревью) - Debussy373
+Мельников Вячеслав (код) - fackupname
+Соколов Михаил (доп. код) - Sennit2
