@@ -1,20 +1,23 @@
 ﻿namespace LogHound.Core;
-
+using System.Globalization;
 public class LogEntry
 {
      public string Ip { get; set; }
     public DateTimeOffset Time { get; set; }
     public string Method { get; set; }
     public string Path { get; set; }
+    public string Protocol { get; set; }
     public int Status { get; set; }
-
-    public LogEntry(string ip, DateTimeOffset time, string method, string path, int status)
+    public long Size { get; set; }
+    public LogEntry(string ip, DateTimeOffset time, string method, string path, string protocol,int status, long size)
     {
         Ip = ip;
         Time = time;
         Method = method;
         Path = path;
+        Protocol = protocol;
         Status = status;
+        Size = size;
     }
 } 
 public static class LogParser
@@ -48,11 +51,10 @@ public static class LogParser
         if (!DateTimeOffset.TryParseExact(
                 dateTimeString,
                 "dd/MMM/yyyy:HH:mm:ss zzz",
-                null,
+                CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
                 out time))
             return null;
-
         int requestStartIndex = line.IndexOf('"', dateEndIndex + 1);
         if (requestStartIndex == -1)
             return null;
