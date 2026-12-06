@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.NetworkInformation;
 using System.Text;
@@ -13,7 +14,6 @@ static class LogParser
 
         int ip_end = line.IndexOf(' ');
         if (ip_end == -1 ) return false;
-        ip_end++;
 
         int date_start = line.IndexOf('[', ip_end);
         if (date_start == -1) return false;
@@ -21,8 +21,8 @@ static class LogParser
         int date_end = line.IndexOf(']', date_start);
         if (date_end == -1) return false;
         string date = line.Substring(date_start, date_end - date_start);
-        if (!DateTimeOffset.TryParse(date, out DateTimeOffset parse_time)) return false;
-
+        DateTimeOffset parse_time;
+        if (!DateTimeOffset.TryParseExact(date, "dd/MMM/yyyy:HH:mm:ss zzz", null, DateTimeStyles.None,  out parse_time)) return false;
         int method_start = line.IndexOf('"',date_end);
         if (method_start == -1) return false;
         method_start++;
@@ -34,10 +34,10 @@ static class LogParser
         path_start++;
         int path_end = line.IndexOf(' ', path_start);
         if (path_end == -1) return false;
-
-        int status_start = line.IndexOf(" ", path_end);
+        
+        int status_start = line.IndexOf('"', path_end);
         if (status_start == -1) return false;
-        status_start++;
+        status_start+= 2;
         int status_end = line.IndexOf(" ", status_start);
         if(status_end == -1) return false;
         int parse_status;
