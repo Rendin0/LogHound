@@ -4,11 +4,12 @@ using System.Text;
 
 public class LogEntry
 {
-    public string Ip { get; set; }
+    public string Ip { get; set; } = string.Empty;
     public DateTimeOffset Time { get; set; }
-    public string Method { get; set; }
-    public string Path { get; set; }
+    public string Method { get; set; } = string.Empty;
+    public string Path { get; set; } = string.Empty;
     public int Status { get; set; }
+
     internal LogEntry(string ip, DateTimeOffset time, string method, string path, int status)
     {
         Ip = ip;
@@ -17,5 +18,6 @@ public class LogEntry
         Path = path;
         Status = status;
     }
+
     internal LogEntry() { }
 }
