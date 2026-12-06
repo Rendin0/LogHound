@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http.Headers;
+using System.Net.NetworkInformation;
 using System.Text;
 static class LogParser
 {
@@ -12,27 +13,42 @@ static class LogParser
 
         int ip_end = line.IndexOf(' ');
         if (ip_end == -1 ) return false;
-        entry.Ip = line.Substring(0, ip_end);
+        ip_end++;
 
-        int date_start = line.IndexOf('[', ip_end) + 1;
+        int date_start = line.IndexOf('[', ip_end);
         if (date_start == -1) return false;
-        int date_end = line.IndexOf(']', date_start) - 1;
+        date_start++;
+        int date_end = line.IndexOf(']', date_start);
         if (date_end == -1) return false;
         string date = line.Substring(date_start, date_end - date_start);
         if (!DateTimeOffset.TryParse(date, out DateTimeOffset parse_time)) return false;
-        entry.Time = parse_time;
 
-        int method_start = line.IndexOf('"',date_end)+1;
+        int method_start = line.IndexOf('"',date_end);
         if (method_start == -1) return false;
-        int method_end = line.IndexOf(' ', method_start) - 1;
+        method_start++;
+        int method_end = line.IndexOf(' ', method_start);
         if(method_end == -1) return false;
-        entry.Method = line.Substring(method_start, method_end - method_start);
 
-        int path_start = line.IndexOf(' ', method_start) + 1;
-        int path_end = line.IndexOf(' ', path_start) -1;
+        int path_start = line.IndexOf(' ', method_start);
+        if(path_start == -1) return false;
+        path_start++;
+        int path_end = line.IndexOf(' ', path_start);
         if (path_end == -1) return false;
-        entry.Path = line.Substring(path_start, path_end - path_start);
 
+        int status_start = line.IndexOf(" ", path_end);
+        if (status_start == -1) return false;
+        status_start++;
+        int status_end = line.IndexOf(" ", status_start);
+        if(status_end == -1) return false;
+        int parse_status;
+        if(!Int32.TryParse(line.Substring(status_start, status_end - status_start), out parse_status)) return false;
+
+
+        entry.Ip = line.Substring(0, ip_end);
+        entry.Time = parse_time;
+        entry.Method = line.Substring(method_start, method_end - method_start);
+        entry.Path = line.Substring(path_start, path_end - path_start);
+        entry.Status = parse_status;
         return true;
     }
 }
