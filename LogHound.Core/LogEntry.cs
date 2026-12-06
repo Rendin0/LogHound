@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
- class LogEntry
+public class LogEntry
 {
     internal string Ip { get; set; }
     internal DateTimeOffset Time { get; set; }

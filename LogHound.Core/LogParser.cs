@@ -23,8 +23,20 @@ public static class LogParser
             int date_end = line.IndexOf(']', date_start);
             if (date_end == -1) return false;
             string date = line.Substring(date_start, date_end - date_start);
+            if (date.Length >= 5)
+            {
+                int offset_start = date.Length - 5;
+                if ((date[offset_start] == '+' || date[offset_start] == '-') &&
+                    Char.IsDigit(date[offset_start + 1]) &&
+                    Char.IsDigit(date[offset_start + 2]) &&
+                    Char.IsDigit(date[offset_start + 3]) &&
+                    Char.IsDigit(date[offset_start + 4]))
+                {
+                    date = date.Insert(offset_start + 3, ":");
+                }
+            }
             DateTimeOffset parse_time;
-            if (!DateTimeOffset.TryParseExact(date, "dd/MMM/yyyy:HH:mm:ss zzz", null, DateTimeStyles.None, out parse_time)) return false;
+            if (!DateTimeOffset.TryParseExact(date, "dd/MMM/yyyy:HH:mm:ss zzz", CultureInfo.InvariantCulture, DateTimeStyles.None, out parse_time)) return false;
             int method_start = line.IndexOf('"', date_end);
             if (method_start == -1) return false;
             method_start++;
@@ -41,9 +53,10 @@ public static class LogParser
             if (status_start == -1) return false;
             status_start += 2;
             int status_end = line.IndexOf(" ", status_start);
-            if (status_end == -1) return false;
+            if (status_end == -1) status_end = line.Length;
             int parse_status;
             if (!Int32.TryParse(line.Substring(status_start, status_end - status_start), out parse_status)) return false;
+            if (parse_status < 100 || parse_status > 599) return false;
 
 
             entry.Ip = line.Substring(0, ip_end);
