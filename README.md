@@ -24,7 +24,7 @@
 dotnet build
 dotnet test
 dotnet run --project LogHound.Cli
-```
+``` 
 
 ### Структура
 
@@ -33,7 +33,8 @@ dotnet run --project LogHound.Cli
 - LogHound.Tests - тесты
 
 Состав:
-Данилов Руслан (тесты) - spokoYich
-Владимир Шестаков (ревью) - Debussy373
+
+Данилов Руслан (тесты/ревью) - spokoYich
+Владимир Шестаков (тесты/ревью) - Debussy373
 Мельников Вячеслав (код) - fackupname
 Соколов Михаил (доп. код) - Sennit2
