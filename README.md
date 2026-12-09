@@ -24,10 +24,17 @@
 dotnet build
 dotnet test
 dotnet run --project LogHound.Cli
-```
+``` 
 
 ### Структура
 
 - LogHound.Core - логика (парсер, детекторы)
 - LogHound.Cli - консольная программа
 - LogHound.Tests - тесты
+
+Состав:
+
+Данилов Руслан (тесты/ревью) - spokoYich
+Владимир Шестаков (тесты/ревью) - Debussy373
+Мельников Вячеслав (код) - fackupname
+Соколов Михаил (доп. код) - Sennit2
