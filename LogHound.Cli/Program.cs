@@ -8,7 +8,8 @@ public class Program
         var codes = new HashSet<int> { 401 };
         int threshold = 5;
         int windowSeconds = 60;
-
+        string? reportPath = null;
+        
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--codes")
@@ -45,6 +46,15 @@ public class Program
                     Console.Error.WriteLine("Ошибка: значение --window должно быть корректным числом не меньше 1.");
                     return 1;
                 }
+            }
+            else if (args[i] == "--report")
+            {
+                if (i + 1 >= args.Length || string.IsNullOrWhiteSpace(args[i + 1]))
+                {
+                    Console.Error.WriteLine("Ошибка: не указан путь к файлу отчёта после --report.");
+                    return 1;
+                }
+                reportPath = args[++i];
             }
             else if (filePath == null)
             {
@@ -104,6 +114,24 @@ public class Program
             Console.WriteLine($"{found.Ip} — {found.Count} запросов (с {found.First:o} по {found.Last:o})");
         }
 
+        if (reportPath != null)
+        {
+            try
+            {
+                var lines = new List<string> { "ip,count,first,last" };
+                foreach (var found in findings)
+                {
+                    lines.Add($"{found.Ip},{found.Count},{found.First:o},{found.Last:o}");
+                }
+                File.WriteAllLines(reportPath, lines);
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Ошибка при записи отчёта: {ex.Message}");
+                return 1;
+            }
+        }
+        
         return 0;
     }
 }
