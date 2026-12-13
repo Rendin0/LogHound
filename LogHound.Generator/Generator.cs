@@ -12,9 +12,9 @@ if (args.Length < 2)
 
 string filePath = args[0];
 
-if (!int.TryParse(args[1], out int lineCount) || lineCount < 8)
+if (!int.TryParse(args[1], out int lineCount) || lineCount < 17)
 {
-    Console.Error.WriteLine("Число строк должно быть целым числом не меньше 8 (для вставки обязательной серии из 8 ответов 401).");
+    Console.Error.WriteLine("Число строк должно быть целым числом не меньше 17: это позволяет сохранить серию из 8 ответов 401 и гарантировать большинство ответов 200.");
     return 1;
 }
 
@@ -47,6 +47,10 @@ const int attackLength = 8;
 string attackerIp = ipPool[random.Next(ipPool.Count)];
 int attackStartIndex = random.Next(0, lineCount - attackLength + 1);
 int attackEndIndex = attackStartIndex + attackLength - 1;
+
+// Минимальное количество успешных ответов, чтобы их было больше половины всех записей.
+int required200Responses = lineCount / 2 + 1;
+int generated200Responses = 0;
 
 // Начальная метка времени
 var currentTime = new DateTimeOffset(2026, 12, 12, 10, 0, 0, TimeSpan.Zero);
@@ -87,7 +91,12 @@ for (int i = 0; i < lineCount; i++)
         ip = ipPool[random.Next(ipPool.Count)];
         method = methods[random.Next(methods.Length)];
         path = paths[random.Next(paths.Length)];
-        status = GetRandomStatusCode(random);
+        // Сначала гарантируем большинство ответов 200; оставшиеся статусы распределяем случайно.
+        status = generated200Responses < required200Responses ? 200 : GetRandomStatusCode(random);
+        if (status == 200)
+        {
+            generated200Responses++;
+        }
 
         if (i > 0)
         {
@@ -96,7 +105,6 @@ for (int i = 0; i < lineCount; i++)
     }
 
     int bytesSent = status == 204 ? 0 : random.Next(128, 16384);
-    string formattedDate = currentTime.ToString("dd/MMM/yyyy:HH:mm:ss zzz", CultureInfo.InvariantCulture).Replace(":", "", 2);
     // Исправляем формат смещения часового пояса для стандарта access.log (+0000 вместо +00:00)
     string timestampStr = $"{currentTime.ToString("dd/MMM/yyyy:HH:mm:ss", CultureInfo.InvariantCulture)} {currentTime.ToString("zzz", CultureInfo.InvariantCulture).Replace(":", "")}";
 
