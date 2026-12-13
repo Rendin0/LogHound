@@ -4,7 +4,7 @@ using System.Text;
 
 public class FailedRequestDetector
 {
-    IReadOnlyList<Finding> Detect(IEnumerable<LogEntry> entries, ISet<int> codes, int threshold, TimeSpan window)
+    public IReadOnlyList<Finding> Detect(IEnumerable<LogEntry> entries, ISet<int> codes, int threshold, TimeSpan window)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(codes);
