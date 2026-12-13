@@ -4,13 +4,62 @@ public class Program
 {
     public static int Main(string[] args)
     {
-        if (args.Length == 0){
+        string? filePath = null;
+        var codes = new HashSet<int> { 401 };
+        int threshold = 5;
+        int windowSeconds = 60;
+
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--codes")
+            {
+                if (i + 1 >= args.Length)
+                {
+                    Console.Error.WriteLine("Ошибка: не указаны коды после --codes.");
+                    return 1;
+                }
+
+                codes.Clear();
+                foreach (var part in args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (!int.TryParse(part.Trim(), out int code))
+                    {
+                        Console.Error.WriteLine($"Ошибка: '{part}' не является числом.");
+                        return 1;
+                    }
+                    codes.Add(code);
+                }
+            }
+            else if (args[i] == "--threshold")
+            {
+                if (i + 1 >= args.Length || !int.TryParse(args[++i], out threshold) || threshold < 1)
+                {
+                    Console.Error.WriteLine("Ошибка: значение --threshold должно быть числом не меньше 1.");
+                    return 1;
+                }
+            }
+            else if (args[i] == "--window")
+            {
+                if (i + 1 >= args.Length || !int.TryParse(args[++i], out windowSeconds) || windowSeconds < 1)
+                {
+                    Console.Error.WriteLine("Ошибка: значение --window должно быть корректным числом не меньше 1.");
+                    return 1;
+                }
+            }
+            else if (filePath == null)
+            {
+                filePath = args[i];
+            }
+        }
+
+        if (filePath == null)
+        {
             Console.Error.WriteLine("Ошибка: Не указан путь к файлу");
             return 1;
         }
 
-        string filePath = args[0];
-        if (!File.Exists(filePath)){
+        if (!File.Exists(filePath))
+        {
             Console.Error.WriteLine($"Ошибка: Файл не найден по пути: {filePath}");
             return 1;
         }
@@ -18,16 +67,26 @@ public class Program
         int totalLines = 0;
         int parsedLines = 0;
         int unparsedLines = 0;
+        var entries = new List<LogEntry>();
 
-        try{
-           foreach (string line in File.ReadLines(filePath)){
-            totalLines++;
-            LogEntry entry;
-                if (LogParser.TryParse(line, out entry)) parsedLines++;
-                else unparsedLines++;
+        try
+        {
+            foreach (string line in File.ReadLines(filePath))
+            {
+                totalLines++;
+                if (LogParser.TryParse(line, out LogEntry entry))
+                {
+                    parsedLines++;
+                    entries.Add(entry);
+                }
+                else
+                {
+                    unparsedLines++;
                 }
             }
-        catch (Exception ex){
+        }
+        catch (Exception ex)
+        {
             Console.Error.WriteLine($"Ошибка при чтении файла: {ex.Message}");
             return 1;
         }
@@ -35,6 +94,16 @@ public class Program
         Console.WriteLine($"Всего строк: {totalLines}");
         Console.WriteLine($"Разобрано: {parsedLines}");
         Console.WriteLine($"Не разобрано: {unparsedLines}");
+
+        var detector = new FailedRequestDetector();
+        var findings = detector.Detect(entries, codes, threshold, TimeSpan.FromSeconds(windowSeconds));
+
+        Console.WriteLine($"Подозрительных IP: {findings.Count}");
+        foreach (var found in findings)
+        {
+            Console.WriteLine($"{found.Ip} — {found.Count} запросов (с {found.First:o} по {found.Last:o})");
+        }
+
         return 0;
     }
 }
