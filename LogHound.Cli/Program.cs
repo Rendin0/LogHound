@@ -62,4 +62,18 @@ foreach (var finding in findings)
     Console.WriteLine($"{finding.Ip} | {finding.Count} | {finding.First:O} | {finding.Last:O}");
 }
 
+if (options.ReportPath is string reportPath)
+{
+    try
+    {
+        CsvReport.Write(reportPath, path, findings);
+    }
+    catch (Exception error) when (error is IOException or UnauthorizedAccessException
+                                  or ArgumentException or NotSupportedException)
+    {
+        Console.Error.WriteLine($"Не удалось записать отчёт: {error.Message}");
+        return 1;
+    }
+}
+
 return 0;

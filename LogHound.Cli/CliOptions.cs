@@ -2,6 +2,7 @@ internal sealed class CliOptions
 {
     public HashSet<int> Codes { get; private set; } = [401];
     public int Threshold { get; private set; } = 5;
+    public string? ReportPath { get; private set; }
     public TimeSpan Window { get; private set; } = TimeSpan.FromSeconds(60);
 
     public static CliOptions Parse(string[] args)
@@ -43,6 +44,9 @@ internal sealed class CliOptions
                         throw new ArgumentException("--window задаётся целым числом секунд от 0.");
                     }
                     options.Window = TimeSpan.FromSeconds(seconds);
+                    break;
+                case "--report":
+                    options.ReportPath = value;
                     break;
                 default:
                     throw new ArgumentException($"Неизвестный параметр {key}.");
